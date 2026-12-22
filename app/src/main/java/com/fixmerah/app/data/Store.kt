@@ -7,7 +7,7 @@ import java.io.File
 
 /**
  * Penyimpanan lokal berbasis file JSON di penyimpanan privat aplikasi
- * (context.filesDir/database/*.json) — setara dengan folder `database/` pada
+ * (context.filesDir -> database -> file *.json) — setara dengan folder `database/` pada
  * bot Telegram aslinya, tapi semuanya tinggal di HP, tidak perlu server.
  *
  * Semua operasi baca/tulis disinkronkan sederhana lewat [lock] karena volume
