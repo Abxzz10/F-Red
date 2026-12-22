@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fix_red">#D32F2F</color>
+    <color name="fix_red_dark">#B71C1C</color>
+    <color name="window_background">#FFFFFF</color>
+</resources>

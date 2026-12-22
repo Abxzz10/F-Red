@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base application theme: a plain Material3 "NoActionBar" host for the Compose UI. -->
+    <style name="Theme.FixMerah" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/fix_red_dark</item>
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
