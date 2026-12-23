@@ -1,9 +1,11 @@
 // Top-level build file: declares plugins used by sub-modules without applying them here.
 plugins {
     id 'com.android.application' version '9.1.1' apply false
-    id 'org.jetbrains.kotlin.android' version '2.1.0' apply false
+    // COUI 2.3.0 (and the kotlin-stdlib it pulls in transitively) ships Kotlin 2.4 metadata.
+    // Kotlin 2.1.0 can only read metadata up to 2.3.0, so it must be bumped to match (2.4.10),
+    // or compileDebugKotlin fails with a wave of "Unresolved reference" errors.
+    id 'org.jetbrains.kotlin.android' version '2.4.10' apply false
     // Kotlin 2.x moved the Compose compiler out of the Kotlin distribution into its own Gradle
-    // plugin; required because the COUI library (io.github.suqi8.coui.kmp) ships Kotlin 2.4
-    // metadata that an older Kotlin 1.9 compiler cannot read.
-    id 'org.jetbrains.kotlin.plugin.compose' version '2.1.0' apply false
+    // plugin; must stay on the same version as org.jetbrains.kotlin.android above.
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.10' apply false
 }
