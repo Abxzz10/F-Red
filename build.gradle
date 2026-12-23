@@ -1,6 +1,6 @@
 // Top-level build file: declares plugins used by sub-modules without applying them here.
 plugins {
-    id 'com.android.application' version '8.5.2' apply false
+    id 'com.android.application' version '9.1.1' apply false
     id 'org.jetbrains.kotlin.android' version '2.1.0' apply false
     // Kotlin 2.x moved the Compose compiler out of the Kotlin distribution into its own Gradle
     // plugin; required because the COUI library (io.github.suqi8.coui.kmp) ships Kotlin 2.4
