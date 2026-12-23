@@ -22,7 +22,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '9.3.1'
 
       # Runner Ubuntu sudah menyertakan Android SDK; cukup arahkan Gradle ke
       # lokasinya lewat local.properties (proyek ini tidak memakai Gradle
