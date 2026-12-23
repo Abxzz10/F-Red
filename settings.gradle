@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FixMerah"
+rootProject.name = "FRed"
 include(":app")

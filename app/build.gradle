@@ -1,16 +1,19 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    // Compose compiler plugin (replaces the old composeOptions.kotlinCompilerExtensionVersion
+    // mechanism now that Kotlin is on 2.x) — needed to compile against COUI's Kotlin 2.4 metadata.
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 android {
     namespace 'com.fixmerah.app'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.fixmerah.app"
         minSdk 24
-        targetSdk 34
+        targetSdk 35
         versionCode 1
         versionName "1.0"
     }
@@ -39,10 +42,6 @@ android {
         compose true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion '1.5.14'
-    }
-
     packaging {
         resources {
             excludes += [
@@ -68,11 +67,17 @@ dependencies {
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.ui:ui-graphics'
     implementation 'androidx.compose.ui:ui-tooling-preview'
-    implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.material:material-icons-extended'
     implementation 'androidx.navigation:navigation-compose:2.7.7'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.4'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+
+    // --- COUI (ColorOS-styled Compose Multiplatform UI kit) ---
+    // Provides COUITheme, Scaffold, TopAppBar, FloatingNavigationBar, Card/CardListGroup,
+    // preference rows (ArrowPreference/SwitchPreference), Button/TextButton, OverlayDialog, etc.
+    // Material3 is intentionally NOT pulled in anymore: COUI is the UI kit for this app now.
+    implementation 'io.github.suqi8.coui.kmp:coui-ui:2.3.0'
+    implementation 'io.github.suqi8.coui.kmp:coui-preference:2.3.0'
 
     // --- SMTP email (Jakarta/JavaMail builds for Android) ---
     implementation 'com.sun.mail:android-mail:1.6.7'

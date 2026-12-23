@@ -11,12 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,6 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fixmerah.app.data.AppSettings
 import com.fixmerah.app.data.Store
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 /** Pengaturan aplikasi: jumlah akun Gmail yang dipakai setiap kali mengirim. */
 @Composable
@@ -41,47 +40,53 @@ fun SettingsScreen(store: Store) {
 
     Column(
         modifier = Modifier.fillMaxSize().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Pengaturan", style = MaterialTheme.typography.headlineMedium)
+        Text("Pengaturan", style = COUITheme.textStyles.headlineM)
 
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth().padding(18.dp)) {
-                Text("Jumlah sender per pengiriman", style = MaterialTheme.typography.titleMedium)
+                Text("Jumlah sender per pengiriman", style = COUITheme.textStyles.headlineXS)
                 Text(
                     "Berapa akun Gmail yang dipakai bergantian setiap kali tombol \"Kirim Sekarang\" ditekan. " +
                         "Akun aktif saat ini: $activeSenderCount.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = COUITheme.textStyles.bodyM,
+                    color = COUITheme.colorScheme.labelSecondary,
                 )
                 Spacer(modifier = Modifier.height(14.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    FilledIconButton(onClick = { if (limit > 1) persist(limit - 1) }) {
+                    IconButton(
+                        onClick = { if (limit > 1) persist(limit - 1) },
+                        backgroundColor = COUITheme.colorScheme.secondaryButton,
+                    ) {
                         Icon(Icons.Filled.Remove, contentDescription = "Kurangi")
                     }
                     Text(
                         text = limit.toString(),
-                        style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.padding(horizontal = 24.dp)
+                        style = COUITheme.textStyles.headlineM,
+                        modifier = Modifier.padding(horizontal = 24.dp),
                     )
-                    FilledIconButton(onClick = {
-                        if (activeSenderCount == 0 || limit < activeSenderCount) persist(limit + 1)
-                    }) {
+                    IconButton(
+                        onClick = {
+                            if (activeSenderCount == 0 || limit < activeSenderCount) persist(limit + 1)
+                        },
+                        backgroundColor = COUITheme.colorScheme.secondaryButton,
+                    ) {
                         Icon(Icons.Filled.Add, contentDescription = "Tambah")
                     }
                 }
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth().padding(18.dp)) {
-                Text("Tentang", style = MaterialTheme.typography.titleMedium)
+                Text("Tentang", style = COUITheme.textStyles.headlineXS)
                 Text(
-                    "Fix Merah mengirim email langsung dari HP ini lewat SMTP Gmail, " +
+                    "F-Red mengirim email langsung dari HP ini lewat SMTP Gmail, " +
                         "tanpa server tambahan. Semua data (akun Gmail, penerima, template, riwayat) " +
                         "disimpan hanya secara lokal di perangkat ini.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = COUITheme.textStyles.bodyM,
+                    color = COUITheme.colorScheme.labelSecondary,
                 )
             }
         }

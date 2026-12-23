@@ -1,23 +1,17 @@
 package com.fixmerah.app.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -33,6 +27,11 @@ import com.fixmerah.app.ui.screens.ReceiversScreen
 import com.fixmerah.app.ui.screens.SendFixScreen
 import com.fixmerah.app.ui.screens.SettingsScreen
 import com.fixmerah.app.ui.screens.TemplatesScreen
+import io.github.suqi8.coui.kmp.basic.FloatingNavigationBar
+import io.github.suqi8.coui.kmp.basic.FloatingNavigationBarItem
+import io.github.suqi8.coui.kmp.basic.FloatingNavigationBarScrim
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
 
 /** Rute-rute layar aplikasi. */
 object Routes {
@@ -45,7 +44,7 @@ object Routes {
     const val SETTINGS = "settings"
 }
 
-private data class BottomItem(val route: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+private data class BottomItem(val route: String, val label: String, val icon: ImageVector)
 
 private val bottomItems = listOf(
     BottomItem(Routes.HOME, "Beranda", Icons.Filled.Home),
@@ -54,52 +53,55 @@ private val bottomItems = listOf(
     BottomItem(Routes.SETTINGS, "Pengaturan", Icons.Filled.Settings),
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Root of the app: a single COUI [Scaffold] (every `Overlay*` dialog in the app renders through
+ * its popup host, so every screen must live inside this one root Scaffold) wrapping the existing
+ * Navigation-Compose [NavHost]/[Routes] structure with a COUI floating pill bottom bar.
+ */
 @Composable
 fun AppRoot(store: Store, fixEngine: FixEngine) {
     val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = backStackEntry?.destination
+    val currentRoute = currentDestination?.route
+    val currentTitle = bottomItems.firstOrNull { it.route == currentRoute }?.label ?: "F-Red"
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Fix Merah") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            )
+            SmallTopAppBar(title = currentTitle)
         },
         bottomBar = {
-            NavigationBar {
-                val backStackEntry by navController.currentBackStackEntryAsState()
-                val currentDestination = backStackEntry?.destination
-                bottomItems.forEach { item ->
-                    val selected = currentDestination?.hierarchy?.any { it.route == item.route } == true
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            navController.navigate(item.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(item.icon, contentDescription = item.label) },
-                        label = { Text(item.label) }
-                    )
+            Box {
+                FloatingNavigationBarScrim(modifier = Modifier.align(Alignment.BottomCenter))
+                FloatingNavigationBar {
+                    bottomItems.forEach { item ->
+                        val selected = currentDestination?.hierarchy?.any { it.route == item.route } == true
+                        FloatingNavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                navController.navigate(item.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = item.icon,
+                            label = item.label,
+                        )
+                    }
                 }
             }
-        }
+        },
     ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
         ) {
             composable(Routes.HOME) {
                 HomeScreen(
                     store = store,
-                    onNavigate = { route -> navController.navigate(route) }
+                    onNavigate = { route -> navController.navigate(route) },
                 )
             }
             composable(Routes.SEND) {

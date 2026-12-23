@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import com.fixmerah.app.data.FixEngine
 import com.fixmerah.app.data.Store
 import com.fixmerah.app.ui.AppRoot
-import com.fixmerah.app.ui.theme.FixMerahTheme
+import com.fixmerah.app.ui.theme.FRedTheme
 
 /**
  * Satu-satunya Activity aplikasi. Semua layar adalah Composable yang
@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val store = remember { Store(applicationContext) }
             val fixEngine = remember { FixEngine(store) }
-            FixMerahTheme {
+            FRedTheme {
                 AppRoot(store = store, fixEngine = fixEngine)
             }
         }

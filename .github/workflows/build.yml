@@ -1,4 +1,4 @@
-name: Build Fix Merah APK
+name: Build F-Red APK
 
 on:
   push:
@@ -38,13 +38,13 @@ jobs:
         run: |
           TS=$(date +"%d%m%Y%H%M%S")
           mkdir -p output
-          APK_NAME="fixmerah-debug-${TS}.apk"
+          APK_NAME="fred-debug-${TS}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "output/${APK_NAME}"
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: fixmerah-debug-apk
+          name: fred-debug-apk
           path: output/${{ steps.rename.outputs.apk_name }}
           retention-days: 30

@@ -4,27 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -36,6 +24,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fixmerah.app.data.Receiver
 import com.fixmerah.app.data.Store
+import com.fixmerah.app.ui.components.cardGroupMargin
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.CardListGroup
+import io.github.suqi8.coui.kmp.basic.FloatingActionButton
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
+import io.github.suqi8.coui.kmp.overlay.OverlayDialog
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 private val ID_REGEX = Regex("^[A-Za-z0-9_-]+$")
@@ -55,39 +56,36 @@ fun ReceiversScreen(store: Store) {
         if (receivers.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 Text(
-                    "Belum ada penerima.\nTekan \"Tambah Penerima\" untuk menambahkan.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    "Belum ada penerima.\nTekan tombol + untuk menambahkan.",
+                    style = COUITheme.textStyles.bodyM,
+                    color = COUITheme.colorScheme.labelSecondary,
                 )
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 96.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-                items(receivers, key = { it.id }) { r ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(r.email, style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    "ID: ${r.id}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            IconButton(onClick = {
-                                store.deleteReceiver(r.id)
-                                reload()
-                            }) {
-                                Icon(Icons.Filled.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error)
+                item {
+                    Card(modifier = Modifier.cardGroupMargin()) {
+                        CardListGroup {
+                            receivers.forEach { r ->
+                                item(key = r.id) {
+                                    ArrowPreference(
+                                        title = r.email,
+                                        summary = "ID: ${r.id}",
+                                        onClick = null,
+                                        endActions = {
+                                            IconButton(onClick = {
+                                                store.deleteReceiver(r.id)
+                                                reload()
+                                            }) {
+                                                Icon(Icons.Filled.Delete, contentDescription = "Hapus", tint = COUITheme.colorScheme.error)
+                                            }
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
@@ -95,12 +93,12 @@ fun ReceiversScreen(store: Store) {
             }
         }
 
-        ExtendedFloatingActionButton(
+        FloatingActionButton(
             onClick = { showAddDialog = true },
-            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text("Tambah Penerima") },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
-        )
+            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Tambah Penerima")
+        }
     }
 
     if (showAddDialog) {
@@ -112,7 +110,7 @@ fun ReceiversScreen(store: Store) {
                 store.addReceiver(Receiver(id = id, email = email))
                 reload()
                 showAddDialog = false
-            }
+            },
         )
     }
 }
@@ -122,59 +120,58 @@ private fun AddReceiverDialog(
     existingIds: List<String>,
     existingEmails: List<String>,
     onDismiss: () -> Unit,
-    onConfirm: (id: String, email: String) -> Unit
+    onConfirm: (id: String, email: String) -> Unit,
 ) {
     var id by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var errorText by remember { mutableStateOf<String?>(null) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Tambah Penerima") },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = id,
-                    onValueChange = { id = it; errorText = null },
-                    label = { Text("ID (huruf/angka/_/-)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it; errorText = null },
-                    label = { Text("Alamat email") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (errorText != null) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(errorText ?: "", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                val trimmedId = id.trim()
-                val trimmedEmail = email.trim()
-                when {
-                    trimmedId.isEmpty() || trimmedEmail.isEmpty() ->
-                        errorText = "ID dan email wajib diisi."
-                    !ID_REGEX.matches(trimmedId) ->
-                        errorText = "ID hanya boleh huruf, angka, underscore, dan strip."
-                    !EMAIL_REGEX.matches(trimmedEmail) ->
-                        errorText = "Format email tidak valid."
-                    existingIds.any { it.equals(trimmedId, ignoreCase = true) } ->
-                        errorText = "ID ini sudah dipakai."
-                    existingEmails.any { it.equals(trimmedEmail, ignoreCase = true) } ->
-                        errorText = "Email ini sudah terdaftar."
-                    else -> onConfirm(trimmedId, trimmedEmail)
-                }
-            }) { Text("Simpan") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+    fun submit() {
+        val trimmedId = id.trim()
+        val trimmedEmail = email.trim()
+        when {
+            trimmedId.isEmpty() || trimmedEmail.isEmpty() ->
+                errorText = "ID dan email wajib diisi."
+            !ID_REGEX.matches(trimmedId) ->
+                errorText = "ID hanya boleh huruf, angka, underscore, dan strip."
+            !EMAIL_REGEX.matches(trimmedEmail) ->
+                errorText = "Format email tidak valid."
+            existingIds.any { it.equals(trimmedId, ignoreCase = true) } ->
+                errorText = "ID ini sudah dipakai."
+            existingEmails.any { it.equals(trimmedEmail, ignoreCase = true) } ->
+                errorText = "Email ini sudah terdaftar."
+            else -> onConfirm(trimmedId, trimmedEmail)
         }
-    )
+    }
+
+    OverlayDialog(
+        show = true,
+        title = "Tambah Penerima",
+        onDismissRequest = onDismiss,
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            TextField(
+                value = id,
+                onValueChange = { id = it; errorText = null },
+                label = "ID (huruf/angka/_/-)",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            TextField(
+                value = email,
+                onValueChange = { email = it; errorText = null },
+                label = "Alamat email",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (errorText != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(errorText ?: "", color = COUITheme.colorScheme.error, style = COUITheme.textStyles.bodyM)
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            DialogButtonBar(
+                negative = DialogButtonBarAction(text = "Batal", onClick = onDismiss),
+                positive = DialogButtonBarAction(text = "Simpan", recommended = true, onClick = ::submit),
+            )
+        }
+    }
 }

@@ -1,10 +1,42 @@
-# Fix Merah (Android)
+# F-Red (Android)
 
-Aplikasi Android (Kotlin + Jetpack Compose) hasil adaptasi bot Telegram
-"Fix Merah" (`FixPy_modified.zip`). Fitur inti bot — kirim email banding lewat
-SMTP Gmail dengan teks template, App Password akun pengirim, dan daftar
-penerima — dipindahkan jadi aplikasi yang jalan langsung di HP, memakai
-internet HP itu sendiri, tanpa perlu server/VPS sama sekali.
+Aplikasi Android (Kotlin + Jetpack Compose, UI pakai [COUI](https://github.com/suqi8/coui) —
+komponen bergaya ColorOS 17) hasil adaptasi bot Telegram "Fix Merah"
+(`FixPy_modified.zip`). Fitur inti bot — kirim email banding lewat SMTP Gmail
+dengan teks template, App Password akun pengirim, dan daftar penerima —
+dipindahkan jadi aplikasi yang jalan langsung di HP, memakai internet HP itu
+sendiri, tanpa perlu server/VPS sama sekali.
+
+> Nama aplikasi ini sebelumnya "Fix Merah"; sudah diganti menjadi **F-Red**.
+> Paket/`applicationId` (`com.fixmerah.app`) sengaja tidak diubah supaya tidak
+> perlu konfigurasi ulang signing/Play Console kalau nanti dipakai lagi —
+> hanya nama tampilan, judul, dan penamaan artifact CI yang berganti.
+
+## UI: COUI (ColorOS 17 style)
+
+Seluruh tampilan sudah diganti dari Material3 ke komponen asli dari pustaka
+[`io.github.suqi8.coui.kmp`](https://github.com/suqi8/coui) (Maven Central,
+`coui-ui` + `coui-preference`, versi 2.3.0): `COUITheme`, `Scaffold`,
+`SmallTopAppBar`, `FloatingNavigationBar` (bottom bar kapsul melayang khas
+ColorOS 17), `Card`/`CardListGroup`/`ArrowPreference` untuk baris pengaturan,
+`OverlayDialog` + `DialogButtonBar` untuk dialog tambah data, dan seterusnya —
+bukan sekadar meniru tampilannya secara manual. Warna aksen tetap merah F-Red
+(`#D32F2F`) lewat parameter `primary` di `lightColorScheme()`/`darkColorScheme()`.
+
+Karena pustaka ini memakai metadata Kotlin 2.4, proyek ikut dinaikkan ke
+**Kotlin 2.1.0** (plugin `org.jetbrains.kotlin.plugin.compose` menggantikan
+`composeOptions.kotlinCompilerExtensionVersion` yang lama) dan
+**compileSdk/targetSdk 35**. `minSdk` tetap 24 (COUI sendiri minimal 23).
+Modul blur (`coui-blur`, butuh minSdk 33) dan navigasi `coui-nav` sengaja
+**tidak** dipakai di pass pertama ini — tombol/kartu/dialog memakai tampilan
+solid bawaan COUI (tanpa efek blur), dan navigasi tetap memakai
+Navigation-Compose yang sudah ada sebelumnya.
+>
+> Catatan jujur: build Android tidak bisa diuji-compile di lingkungan kerja
+> saya (tidak ada Android SDK/kotlinc lokal), jadi setiap API COUI yang
+> dipakai sudah dicek langsung ke source code library-nya (hasil clone
+> `github.com/suqi8/coui`) supaya tidak menebak — tapi verifikasi build yang
+> sesungguhnya baru terjadi saat GitHub Actions kamu jalan.
 
 ## Fitur
 
@@ -56,16 +88,16 @@ Workflow ada di `.github/workflows/build.yml`:
 2. GitHub Actions otomatis build `assembleDebug` di setiap push, memakai
    Android SDK bawaan runner `ubuntu-latest` (tidak perlu Gradle Wrapper, jadi
    tidak ada file biner yang harus di-commit).
-3. Hasil APK diunggah sebagai artifact bernama **`fixmerah-debug-apk`**, berisi
-   satu file `fixmerah-debug-<ddmmyyyyHHMMSS>.apk` — pola nama yang sama
-   dengan workflow "Build Zyro APK", jadi kalau mau dipakai bareng `zyro.sh`
-   untuk auto-download APK ke folder Download, tinggal arahkan ke repo ini.
-4. Bisa juga dipicu manual lewat tab **Actions → Build Fix Merah APK → Run workflow**.
+3. Hasil APK diunggah sebagai artifact bernama **`fred-debug-apk`**, berisi
+   satu file `fred-debug-<ddmmyyyyHHMMSS>.apk` — pola nama yang sama dengan
+   workflow "Build Zyro APK", jadi kalau mau dipakai bareng `zyro.sh` untuk
+   auto-download APK ke folder Download, tinggal arahkan ke repo ini.
+4. Bisa juga dipicu manual lewat tab **Actions → Build F-Red APK → Run workflow**.
 
 ## Struktur proyek
 
 ```
-FixMerahApp/
+FRed/
 ├── .github/workflows/build.yml   # CI: build & upload APK
 ├── app/
 │   ├── build.gradle

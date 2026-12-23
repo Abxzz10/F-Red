@@ -1,67 +1,45 @@
 package com.fixmerah.app.ui.theme
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.theme.darkColorScheme
+import io.github.suqi8.coui.kmp.theme.lightColorScheme
 
-private val LightColors = lightColorScheme(
-    primary = FixRed,
-    onPrimary = Color.White,
-    secondary = FixRedDark,
-    background = SurfaceLight,
-    surface = SurfaceLight,
-    surfaceVariant = CardLight,
-)
+// F-Red keeps its own red brand color instead of following the device's Monet/dynamic color,
+// so the app looks the same red on every phone — mirrors the original FixMerahTheme intent.
+private val LightColors = lightColorScheme(primary = FRedPrimary)
+private val DarkColors = darkColorScheme(primary = FRedPrimaryDark)
 
-private val DarkColors = darkColorScheme(
-    primary = FixRedLight,
-    onPrimary = FixRedDark,
-    secondary = FixRed,
-    background = SurfaceDark,
-    surface = SurfaceDark,
-    surfaceVariant = CardDark,
-)
-
+/**
+ * App-wide COUI theme. Wraps [COUITheme] with F-Red's red color scheme and keeps the Android
+ * status bar in sync with the current background color (COUI itself is a Compose Multiplatform
+ * library and does not touch the platform window).
+ */
 @Composable
-fun FixMerahTheme(
+fun FRedTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false, // Dimatikan: warna merah "Fix Merah" tetap konsisten di semua HP.
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        darkTheme -> DarkColors
-        else -> LightColors
-    }
+    val colors = if (darkTheme) DarkColors else LightColors
 
     val view = LocalView.current
     if (!view.isInEditMode) {
+        val context = LocalContext.current
         SideEffect {
             val activity = context as? Activity
             activity?.window?.let { window ->
-                window.statusBarColor = colorScheme.primary.toArgb()
+                window.statusBarColor = colors.backgroundWithCard.toArgb()
                 WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
             }
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = FixMerahTypography,
-        content = content
-    )
+    COUITheme(colors = colors, content = content)
 }
